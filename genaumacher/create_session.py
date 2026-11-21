@@ -4,7 +4,7 @@ import argparse
 import logging
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from app_support.subprocess_utils import hidden_subprocess_kwargs
@@ -102,6 +102,14 @@ def build_session_payload(ask: SessionAsk, fps: float, total_frames: int) -> dic
     ).as_payload()
 
 
+def _a_session_name_not_yet_taken(sessions_dir: Path, name: str) -> str:
+    candidate, number = name, 1
+    while (sessions_dir / f"{candidate}.json").exists():
+        number += 1
+        candidate = f"{name} {number}"
+    return candidate
+
+
 def create_session(ask: SessionAsk, *, sessions_dir: Path | None = None) -> Path:
     if sessions_dir is None:
         sessions_dir = SESSIONS_DIR
@@ -109,12 +117,8 @@ def create_session(ask: SessionAsk, *, sessions_dir: Path | None = None) -> Path
 
     fps, total_frames = ffprobe_video_metadata(ask.video_path)
 
+    ask = replace(ask, session_name=_a_session_name_not_yet_taken(sessions_dir, ask.sanitized_name))
     session_path = sessions_dir / f"{ask.sanitized_name}.json"
-    if session_path.exists():
-        logger.info("Session already exists: %s", session_path)
-        remember_last_session(session_path)
-        return session_path
-
     ok, detail = safe_atomic_write_json(session_path, build_session_payload(ask, fps, total_frames))
     if not ok:
         raise RuntimeError(f"Could not write {session_path}: {detail}")
