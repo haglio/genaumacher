@@ -136,19 +136,27 @@ def test_a_write_that_fails_says_which_file_it_was(tmp_path):
     assert "beta rehearsal.json" in str(failure.value)
 
 
-def test_create_session_skips_existing(tmp_path):
+def test_a_save_on_a_video_that_already_has_its_session_makes_a_numbered_one_at_the_asked_moment(tmp_path):
     existing = tmp_path / "TestVideo.json"
     existing.write_text('{"existing": true}', encoding="utf-8")
 
     with _mock_ffprobe():
-        result = _create(
-            r"C:\videos\TestVideo.mp4",
-            10.0,
-            sessions_dir=tmp_path,
-        )
+        result = _create(r"C:\videos\TestVideo.mp4", 10.0, sessions_dir=tmp_path)
 
-    assert result == existing
+    assert result == tmp_path / "TestVideo 2.json"
+    payload = json.loads(result.read_text(encoding="utf-8"))
+    assert (payload["session_name"], payload["active_start"]) == ("TestVideo 2", 300)
     assert json.loads(existing.read_text(encoding="utf-8")) == {"existing": True}
+
+
+def test_the_number_counts_past_every_session_of_that_name_already_saved(tmp_path):
+    for taken in ("Short Name", "Short Name 2", "Short Name 3"):
+        (tmp_path / f"{taken}.json").write_text("{}", encoding="utf-8")
+
+    with _mock_ffprobe():
+        result = _create("D:/media/video one.mp4", 0.0, session_name="Short Name", sessions_dir=tmp_path)
+
+    assert result == tmp_path / "Short Name 4.json"
 
 
 def test_create_session_custom_name(tmp_path):
@@ -204,20 +212,15 @@ def test_create_session_updates_last_session_file(tmp_path):
     assert last_session.read_text(encoding="utf-8") == str(result)
 
 
-def test_create_session_updates_last_session_even_when_existing(tmp_path):
-    existing = tmp_path / "TestVideo.json"
-    existing.write_text('{"existing": true}', encoding="utf-8")
+def test_the_last_session_pointer_moves_to_the_numbered_session_when_the_name_was_taken(tmp_path):
+    (tmp_path / "TestVideo.json").write_text('{"existing": true}', encoding="utf-8")
     last_session = tmp_path / ".last_session.txt"
 
     with _mock_ffprobe(), \
          patch("genaumacher.session_persistence.LAST_SESSION_FILE", last_session):
-        result = _create(
-            r"C:\videos\TestVideo.mp4",
-            10.0,
-            sessions_dir=tmp_path,
-        )
+        _create(r"C:\videos\TestVideo.mp4", 10.0, sessions_dir=tmp_path)
 
-    assert last_session.read_text(encoding="utf-8") == str(result)
+    assert last_session.read_text(encoding="utf-8") == str(tmp_path / "TestVideo 2.json")
 
 
 def test_create_session_ffprobe_failure(tmp_path):

@@ -160,12 +160,13 @@ class TestCreatingANewSession:
             library.sessions / "second pass.json"
         )
 
-    def test_a_session_of_that_name_already_there_is_opened_rather_than_overwritten(self, library):
+    def test_a_taken_name_gets_a_new_numbered_session_at_the_typed_timestamp_and_the_old_one_stays(self, library):
         existing = _write_session(library.sessions, "second pass", active_start=7, active_end=9)
 
         state = build_state(self._new())
 
-        assert (state.in_point, state.out_point) == (7, 9)
+        assert state.session_path == str(library.sessions / "second pass 2.json")
+        assert state.in_point == 12.5 * _FPS_THE_FAKE_FFPROBE_REPORTS
         assert json.loads(existing.read_text(encoding="utf-8"))["active_start"] == 7
 
 
