@@ -9,6 +9,7 @@ import cv2
 import numpy as np
 import pytest
 from app_support.testing import error_popup
+from app_support.work_on_this import WorkOnThis
 from PySide6.QtWidgets import QDialog
 from shared_ui.alert import Level
 from shared_ui.preview import Preview
@@ -281,6 +282,7 @@ def test_a_preview_that_crashes_says_which_preview_it_was():
 
     assert shown.call_args.args == ("Genaumacher \u2014 preview of the new loop", "ERROR: no session")
     assert shown.call_args.kwargs.get("level", Level.ERROR) is Level.ERROR
+    assert shown.call_args.kwargs["work_on_this"] == WorkOnThis("Genaumacher", PROJECT_DIR)
 
 
 def test_a_crash_the_family_window_cannot_show_still_reaches_the_screen_as_a_windows_popup():
@@ -294,4 +296,5 @@ def test_a_crash_the_family_window_cannot_show_still_reaches_the_screen_as_a_win
         assert app_main() == 1
 
     popup.assert_called_once_with("Genaumacher \u2014 preview of the new loop", "ERROR: no session",
-                                  app_icon=genaumacher_icon_path())
+                                  app_icon=genaumacher_icon_path(),
+                                  work_on_this=WorkOnThis("Genaumacher", PROJECT_DIR))

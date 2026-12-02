@@ -6,6 +6,7 @@ import sys
 from app_support.logging_utils import configure_logging, install_exception_logging
 from app_support.process_identity import ProcessNamer
 from app_support.win32 import set_app_user_model_id, stamp_pinned_shortcuts
+from app_support.work_on_this import WorkOnThis
 from shared_ui.preview import Preview, preview_of, taskbar_identity, window_title
 from shared_ui.preview_icon import app_icon
 from shared_ui.preview_taskbar import preview_on_the_taskbar
@@ -14,6 +15,8 @@ from .interpolator_environment import complaints
 from .paths import PROJECT_DIR
 from .session_launch import launch_state
 from .window_icons import genaumacher_icon_path
+
+WORK_ON_THIS = WorkOnThis("Genaumacher", PROJECT_DIR)
 
 APP_USER_MODEL_ID = "FunTime.Genaumacher"
 STEPS = (("Loading Genaumacher...", 1.0),)
@@ -72,13 +75,13 @@ def _show_the_crash(title: str, message: str, preview: Preview | None, logger: l
         from shared_ui.gui_thread_collection import the_application  # noqa: PLC0415
 
         _app = the_application(QApplication, sys.argv)
-        show_error(title, message, icon=app_icon(genaumacher_icon_path(), preview))
+        show_error(title, message, icon=app_icon(genaumacher_icon_path(), preview), work_on_this=WORK_ON_THIS)
     except Exception:
         logger.exception("Could not open the alert dialog: %s", title)
         try:
             from app_support.win32 import show_error_popup  # noqa: PLC0415
 
-            show_error_popup(title, message, app_icon=genaumacher_icon_path())
+            show_error_popup(title, message, app_icon=genaumacher_icon_path(), work_on_this=WORK_ON_THIS)
         except Exception:
             print(message, file=sys.stderr)
 
