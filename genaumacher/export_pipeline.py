@@ -4,19 +4,17 @@ from pathlib import Path
 
 from . import export_steps
 from .export_progress import ExportProgressListener
-from .paths import RAW_CLIPS_DIR, audio_dir, flicks_dir, sanitize_name, vr_flicks_dir
+from .paths import RAW_CLIPS_DIR, homes_of_a_cut, sanitize_name
 from .sidecar import record_provenance
 from .state import VideoState
 
 
 def _output_paths(state: VideoState) -> tuple[Path, Path, Path]:
     session_base = sanitize_name(state.session_name)
-    flick_folder = vr_flicks_dir() if state.vr else flicks_dir()
-    return (
-        RAW_CLIPS_DIR / f"{session_base}.mp4",
-        flick_folder / f"{session_base}.mp4",
-        audio_dir() / f"{session_base}.mp3",
-    )
+    cut, sound = homes_of_a_cut(session_base, state.path, vr=state.vr)
+    for home in (cut, sound):
+        home.parent.mkdir(parents=True, exist_ok=True)
+    return RAW_CLIPS_DIR / f"{session_base}.mp4", cut, sound
 
 
 def run_export(state: VideoState, progress: ExportProgressListener) -> tuple[bool, str]:
