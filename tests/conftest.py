@@ -257,3 +257,14 @@ def make_state():
         )
 
     return factory
+
+
+@pytest.fixture
+def reorganized_library(tmp_path, shared_settings) -> Path:
+    root = tmp_path / "library"
+    shared_settings({
+        "library_root": str(root),
+        "library_reorganized": True,
+        "genau_flick_words": {"one": "flick", "many": "flicks"},
+    })
+    return root

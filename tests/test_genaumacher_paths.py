@@ -16,12 +16,14 @@ from genaumacher.paths import (
     audio_dir,
     ensure_runtime_dirs,
     flicks_dir,
+    homes_of_a_cut,
     library_is_configured,
     library_root,
     sanitize_name,
     vr_flicks_dir,
     vr_video_dir,
 )
+from genaumacher.sidecar import record_provenance
 from tests.kept_out_of_his_files import (
     MODULES_BINDING_THE_LAST_SESSION_POINTER,
     MODULES_BINDING_THE_SESSIONS_FOLDER,
@@ -279,3 +281,51 @@ def test_every_module_binding_the_last_session_pointer_is_pointed_at_the_scratch
 def test_every_module_binding_the_sessions_folder_is_pointed_at_the_scratch_one_or_its_tests_write_into_the_checkout():
     assert _modules_importing_from_paths("SESSIONS_DIR") | {"genaumacher.paths"} == set(
         MODULES_BINDING_THE_SESSIONS_FOLDER)
+
+
+CUT_FROM_A_STUDIOS_VIDEO = "flicks/{}/unspecified_geometry/non_AI/genaumacher/example-studio"
+
+
+class TestWhereACutGoesInAReorganizedLibrary:
+    def test_a_cut_waits_in_the_inbox_under_the_folder_its_video_is_filed_in(self, reorganized_library: Path):
+        video = reorganized_library / "items/originals/videos/2D/landscape/non_AI/full/example-studio/video one.mp4"
+
+        assert homes_of_a_cut("cut one", video, vr=False) == (
+            reorganized_library / "items/inbox" / CUT_FROM_A_STUDIOS_VIDEO.format("2D") / "cut one.mp4",
+            reorganized_library / "audio/non_trash" / CUT_FROM_A_STUDIOS_VIDEO.format("2D") / "cut one.mp3")
+
+    def test_a_cut_made_for_the_headset_waits_among_the_vr_ones(self, reorganized_library: Path):
+        video = reorganized_library / "items/originals/videos/VR/equirect_180_sbs/non_AI/full/example-studio/video one.mp4"
+
+        cut, sound = homes_of_a_cut("cut one", video, vr=True)
+
+        assert (cut.parent, sound.parent) == (
+            reorganized_library / "items/inbox" / CUT_FROM_A_STUDIOS_VIDEO.format("VR"),
+            reorganized_library / "audio/non_trash" / CUT_FROM_A_STUDIOS_VIDEO.format("VR"))
+
+    @pytest.mark.parametrize("video", [
+        "C:/somewhere else/video one.mp4",
+        "items/enhanced/videos/2D/portrait/AI/origenerator/example_workflow/video one.mp4",
+    ], ids=["a video outside the library", "a video a model made"])
+    def test_a_cut_of_a_video_filed_under_no_studio_waits_under_other(self, reorganized_library: Path, video: str):
+        cut, _sound = homes_of_a_cut("cut one", reorganized_library / video, vr=False)
+
+        assert cut.parent == reorganized_library / "items/inbox/flicks/2D/unspecified_geometry/non_AI/genaumacher/other"
+
+    def test_its_record_is_kept_where_the_inbox_keeps_records(self, reorganized_library: Path):
+        cut, _sound = homes_of_a_cut("cut one", "C:/somewhere else/video one.mp4", vr=False)
+
+        record_provenance(cut)
+
+        assert (reorganized_library / "metadata/inbox/flicks/2D/unspecified_geometry/non_AI/genaumacher/other"
+                / "cut one.json").is_file()
+
+    def test_the_vr_videos_are_the_originals_filed_for_the_headset(self, shared_settings):
+        shared_settings({"library_root": "D:/example-suite", "library_reorganized": True})
+
+        assert vr_video_dir() == PureWindowsPath(r"D:\example-suite\items\originals\videos\VR")
+
+    def test_starting_a_session_makes_none_of_the_folders_the_library_had_before(self, reorganized_library: Path):
+        ensure_runtime_dirs()
+
+        assert not (reorganized_library / "videos").exists()

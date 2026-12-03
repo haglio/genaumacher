@@ -5,7 +5,7 @@ from unittest.mock import patch
 import pytest
 
 from genaumacher.export_pipeline import run_export
-from genaumacher.paths import RAW_CLIPS_DIR, audio_dir, flicks_dir, vr_flicks_dir
+from genaumacher.paths import RAW_CLIPS_DIR, audio_dir, flicks_dir, homes_of_a_cut, vr_flicks_dir
 from genaumacher.sidecar import record_provenance
 from tests.stamps import (
     METHOD,
@@ -249,3 +249,14 @@ class TestSkipNormalize:
         assert (recorded["app"], recorded[METHOD], recorded[METHOD_VERSION]) == (
             "genaumacher", None, None,
         )
+
+
+class TestAReorganizedLibrary:
+    def test_the_cut_and_its_sound_are_written_into_folders_the_export_makes(
+        self, reorganized_library, state, steps, watcher
+    ):
+        run_export(state, watcher)
+
+        cut, sound = steps["normalize"].calls[0][2], steps["audio"].calls[0][1]
+        assert (cut, sound) == homes_of_a_cut(state.session_name, state.path, vr=False)
+        assert [home.parent.is_dir() for home in (cut, sound)] == [True, True]
