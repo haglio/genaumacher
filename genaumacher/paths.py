@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from pathlib import Path, PurePath, PureWindowsPath
 
-from app_support import haglio_settings, library_layout
+from app_support import cut_sessions, haglio_settings, library_layout
 from app_support.flick_folder import flicks_folder_in, non_ai_flicks_in, vr_flicks_in
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = PACKAGE_DIR.parent
-SESSIONS_DIR = PROJECT_DIR / "sessions"
+SESSIONS_DIR = cut_sessions.folder_in(PROJECT_DIR)
 RAW_CLIPS_DIR = PROJECT_DIR / "raw_clips"
 LAST_SESSION_FILE = SESSIONS_DIR / ".last_session.txt"
 NORMALIZE_SCRIPT = PACKAGE_DIR / "normalize.py"
@@ -45,9 +45,6 @@ def audio_dir() -> Path:
     return Path(haglio_settings.value("genau_audio_dir"))
 
 
-CUT_FROM_NO_SORTED_VIDEO = "other"
-
-
 def homes_of_a_cut(name: str, video: PurePath | str, *, vr: bool) -> tuple[Path, Path]:
     if haglio_settings.library_is_reorganized():
         cut = _inbox_folder_for_a_cut_of(PurePath(video), vr) / f"{name}.mp4"
@@ -56,12 +53,8 @@ def homes_of_a_cut(name: str, video: PurePath | str, *, vr: bool) -> tuple[Path,
 
 
 def _inbox_folder_for_a_cut_of(video: PurePath, vr: bool) -> Path:
-    filed = library_layout.place_filed_at(video)
-    sorted_under = CUT_FROM_NO_SORTED_VIDEO if filed is None or filed.made_by_a_model else filed.subcategory
-    return library_layout.Place(
-        library_layout.INBOX, haglio_settings.value("genau_flick_words", "many"),
-        library_layout.VR if vr else library_layout.FLAT, library_layout.UNSPECIFIED_GEOMETRY,
-        library_layout.NON_AI, library_layout.GENAUMACHER, sorted_under,
+    return library_layout.place_of_a_cut(
+        library_layout.place_filed_at(video), vr=vr, kept_among=haglio_settings.value("genau_flick_words", "many"),
     ).folder_in(library_root(), library_layout.ITEMS)
 
 
