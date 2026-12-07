@@ -7,6 +7,7 @@ import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from app_support.free_names import first_free_path
 from app_support.subprocess_utils import hidden_subprocess_kwargs
 
 from .loop_modes import LoopMode
@@ -18,6 +19,7 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_SECONDS = 5.0
 DEFAULT_LOOP_MODE = LoopMode.BASE_TIP_BASE
+ANOTHER_SESSION_OF_ONE_VIDEO = "{stem} {n}"
 
 
 def ffprobe_video_metadata(video_path: str) -> tuple[float, int]:
@@ -102,14 +104,6 @@ def build_session_payload(ask: SessionAsk, fps: float, total_frames: int) -> dic
     ).as_payload()
 
 
-def _a_session_name_not_yet_taken(sessions_dir: Path, name: str) -> str:
-    candidate, number = name, 1
-    while (sessions_dir / f"{candidate}.json").exists():
-        number += 1
-        candidate = f"{name} {number}"
-    return candidate
-
-
 def create_session(ask: SessionAsk, *, sessions_dir: Path | None = None) -> Path:
     if sessions_dir is None:
         sessions_dir = SESSIONS_DIR
@@ -117,8 +111,8 @@ def create_session(ask: SessionAsk, *, sessions_dir: Path | None = None) -> Path
 
     fps, total_frames = ffprobe_video_metadata(ask.video_path)
 
-    ask = replace(ask, session_name=_a_session_name_not_yet_taken(sessions_dir, ask.sanitized_name))
-    session_path = sessions_dir / f"{ask.sanitized_name}.json"
+    session_path = first_free_path(sessions_dir / f"{ask.sanitized_name}.json", numbered=ANOTHER_SESSION_OF_ONE_VIDEO)
+    ask = replace(ask, session_name=session_path.stem)
     ok, detail = safe_atomic_write_json(session_path, build_session_payload(ask, fps, total_frames))
     if not ok:
         raise RuntimeError(f"Could not write {session_path}: {detail}")
