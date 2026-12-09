@@ -55,8 +55,8 @@ class TestResult:
 
     def test_the_new_radio_asks_for_the_form_the_user_filled_in(self, dialog):
         dialog.new_radio.setChecked(True)
-        dialog.session_name_edit.setText("my_clip")
         dialog.video_file_edit.setText("/path/to/video.mp4")
+        dialog.session_name_edit.setText("my_clip")
         dialog.timestamp_edit.setText("00:01:30")
         dialog.seconds_edit.setText("5")
 
@@ -95,6 +95,43 @@ class TestResult:
             loop_mode=dialog.loop_mode_combo.currentText(),
             vr=False,
         )
+
+
+def _browse_for_video(dialog, path: str) -> None:
+    with patch.object(QFileDialog, "getOpenFileName", return_value=(path, "")):
+        dialog.video_browse_btn.click()
+
+
+class TestSessionNameFollowsTheVideo:
+    def test_picking_a_video_names_the_session_after_its_file_without_the_extension(self, dialog):
+        _browse_for_video(dialog, "C:/example/My clip.mp4")
+
+        assert dialog.session_name_edit.text() == "My clip"
+
+    def test_picking_another_video_renames_the_session_after_that_one(self, dialog):
+        _browse_for_video(dialog, "C:/example/My clip.mp4")
+
+        _browse_for_video(dialog, r"D:\example\seaside walk.mkv")
+
+        assert dialog.session_name_edit.text() == "seaside walk"
+
+    def test_a_name_typed_by_hand_gives_way_to_the_next_video_picked(self, dialog):
+        _browse_for_video(dialog, "C:/example/My clip.mp4")
+        dialog.session_name_edit.setText("my own name")
+
+        _browse_for_video(dialog, r"D:\example\seaside walk.mkv")
+
+        assert dialog.session_name_edit.text() == "seaside walk"
+
+    def test_a_prefilled_name_is_the_one_shown(self, dialog):
+        dialog.prefill("beta rehearsal take two", "D:/media/example/beta rehearsal.mp4", "00:00:01")
+
+        assert dialog.session_name_edit.text() == "beta rehearsal take two"
+
+    def test_typing_a_video_path_names_the_session_too(self, dialog):
+        dialog.video_file_edit.setText(r"D:\example\seaside walk.mkv")
+
+        assert dialog.session_name_edit.text() == "seaside walk"
 
 
 class TestVrAutoDetect:

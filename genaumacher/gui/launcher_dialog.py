@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 
 from genaumacher.launch_choice import ClipWholeVideo, LaunchChoice, LoadSession, NewSession
 from genaumacher.loop_modes import LOOP_MODES, LoopMode
-from genaumacher.paths import SESSIONS_DIR, vr_video_dir
+from genaumacher.paths import SESSIONS_DIR, session_name_for_video, vr_video_dir
 
 
 class LauncherDialog(QDialog):
@@ -98,8 +98,8 @@ class LauncherDialog(QDialog):
         return row
 
     def prefill(self, session_name: str, video_file: str, timestamp: str) -> None:
-        self.session_name_edit.setText(session_name)
         self.video_file_edit.setText(video_file)
+        self.session_name_edit.setText(session_name)
         self.timestamp_edit.setText(timestamp)
         self.new_radio.setChecked(True)
 
@@ -126,8 +126,9 @@ class LauncherDialog(QDialog):
             self.session_json_edit.setText(path)
 
     def _on_video_path_changed(self) -> None:
-        path = PureWindowsPath(self.video_file_edit.text().strip())
-        self.vr_checkbox.setChecked(path.is_relative_to(vr_video_dir()))
+        video = self.video_file_edit.text().strip()
+        self.session_name_edit.setText(session_name_for_video(video))
+        self.vr_checkbox.setChecked(PureWindowsPath(video).is_relative_to(vr_video_dir()))
 
     def _browse_video(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
