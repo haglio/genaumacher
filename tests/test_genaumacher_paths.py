@@ -270,6 +270,9 @@ class TestSessionNameForVideo:
     def test_a_windows_path_with_backslashes_gives_the_same_name(self):
         assert session_name_for_video(r"D:\example\My clip.mkv") == "My clip"
 
+    def test_only_the_last_extension_comes_off_a_name_with_several_dots(self):
+        assert session_name_for_video("C:/x/take.2.final.mp4") == "take.2.final"
+
     def test_the_name_is_made_safe_to_be_a_file_name(self):
         assert session_name_for_video("C:/x/take one..mp4") == "take one"
 
