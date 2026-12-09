@@ -13,7 +13,7 @@ from .gui.launcher_dialog import LauncherDialog
 from .launch_choice import ClipWholeVideo, LaunchChoice, LoadSession, NewSession
 from .loop_cursor import LoopCursor
 from .main_funestra_prefill import detect_main_funestra_session_prefill
-from .paths import LAST_SESSION_FILE, SESSIONS_DIR, ensure_runtime_dirs, sanitize_name
+from .paths import LAST_SESSION_FILE, SESSIONS_DIR, ensure_runtime_dirs, session_name_for_video
 from .session_persistence import name_the_videos_by_id, read_json, remember_last_session
 from .state import VideoState
 from .state_factory import load_video_state
@@ -30,7 +30,7 @@ def _load_state_from_session_file(session_path: Path) -> VideoState:
 
 def build_clip_whole_state(video_file: str) -> VideoState:
     fps, total_frames = ffprobe_video_metadata(video_file)
-    session_name = sanitize_name(Path(video_file).stem)
+    session_name = session_name_for_video(video_file)
     end_idx = total_frames - 2
     cap = cv2.VideoCapture(video_file)
     return VideoState(

@@ -95,3 +95,7 @@ def sanitize_name(name: str) -> str:
     for ch in FORBIDDEN_NAME_CHARS:
         name = name.replace(ch, "_")
     return name.strip().rstrip(".")
+
+
+def session_name_for_video(video: str) -> str:
+    return sanitize_name(PureWindowsPath(video).stem)

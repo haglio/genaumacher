@@ -20,6 +20,7 @@ from genaumacher.paths import (
     library_is_configured,
     library_root,
     sanitize_name,
+    session_name_for_video,
     vr_flicks_dir,
     vr_video_dir,
 )
@@ -260,6 +261,17 @@ class TestSanitizeName:
 
     def test_a_name_of_only_spaces_becomes_the_empty_string(self):
         assert sanitize_name("   ") == ""
+
+
+class TestSessionNameForVideo:
+    def test_a_video_names_its_session_by_its_file_name_without_the_extension(self):
+        assert session_name_for_video("C:/x/My clip.mp4") == "My clip"
+
+    def test_a_windows_path_with_backslashes_gives_the_same_name(self):
+        assert session_name_for_video(r"D:\example\My clip.mkv") == "My clip"
+
+    def test_the_name_is_made_safe_to_be_a_file_name(self):
+        assert session_name_for_video("C:/x/take one..mp4") == "take one"
 
 
 def _modules_importing_from_paths(name: str) -> set[str]:
