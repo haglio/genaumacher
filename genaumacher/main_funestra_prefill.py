@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path, PureWindowsPath
+from pathlib import Path
 
 from app_support.file_channel import read_key_values
 
 from .content import load_content
-from .paths import sanitize_name
+from .paths import session_name_for_video
 from .timecode import format_seconds
 
 
@@ -44,13 +44,8 @@ def detect_main_funestra_session_prefill(status_file: Path | None = None) -> Ses
     except ValueError:
         position_seconds = 0.0
 
-    name = _named_as_the_main_funestra_wrote_it_on_windows(video)
     return SessionPrefill(
         video_file=video,
-        session_name=sanitize_name(name),
+        session_name=session_name_for_video(video),
         timestamp=format_seconds(position_seconds),
     )
-
-
-def _named_as_the_main_funestra_wrote_it_on_windows(video: str) -> str:
-    return PureWindowsPath(video).stem

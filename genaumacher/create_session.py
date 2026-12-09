@@ -11,7 +11,7 @@ from app_support.free_names import first_free_path
 from app_support.subprocess_utils import hidden_subprocess_kwargs
 
 from .loop_modes import LoopMode
-from .paths import SESSIONS_DIR, sanitize_name
+from .paths import SESSIONS_DIR, sanitize_name, session_name_for_video
 from .session_persistence import SessionRecord, remember_last_session, safe_atomic_write_json
 from .wrap_modes import WrapMode
 
@@ -77,7 +77,9 @@ class SessionAsk:
 
     @property
     def sanitized_name(self) -> str:
-        return sanitize_name(self.session_name or Path(self.video_path).stem)
+        if self.session_name:
+            return sanitize_name(self.session_name)
+        return session_name_for_video(self.video_path)
 
 
 def build_session_payload(ask: SessionAsk, fps: float, total_frames: int) -> dict:
