@@ -10,6 +10,7 @@ from app_support.work_on_this import WorkOnThis
 from shared_ui.preview import Preview, preview_of, taskbar_identity, window_title
 from shared_ui.preview_icon import app_icon
 from shared_ui.preview_taskbar import preview_on_the_taskbar
+from shared_ui.tooltip_reach import dress_tooltips
 
 from .interpolator_environment import complaints
 from .paths import PROJECT_DIR
@@ -98,6 +99,7 @@ def main() -> int:
         from shared_ui.gui_thread_collection import the_application  # noqa: PLC0415
 
         _app = the_application(QApplication, sys.argv)
+        dress_tooltips(_app)
         _set_the_icon_the_launcher_dialog_inherits(_app, preview)
         from shared_ui.loading_window import Loading, LoadingCanceled  # noqa: PLC0415
 
