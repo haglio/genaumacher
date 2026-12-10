@@ -78,3 +78,12 @@ def test_a_previews_loading_screen_wears_its_own_letter_on_its_taskbar_button():
     button = opened.call_args.kwargs["taskbar"]
     assert button.name == window_title("Genaumacher", Preview("the example"))
     assert button.icon.is_file()
+
+
+def test_the_family_tooltips_are_in_place_before_the_launcher_opens():
+    happened: list[str] = []
+
+    with patch.object(app, "dress_tooltips", side_effect=lambda _app: happened.append("tooltips")):
+        _launch(happened, _Loading(happened))
+
+    assert happened.index("tooltips") < happened.index("launcher")
