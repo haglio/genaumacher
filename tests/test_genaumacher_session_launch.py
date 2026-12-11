@@ -19,7 +19,7 @@ from genaumacher import create_session as create_session_module
 from genaumacher import session_launch, session_persistence, state_factory
 from genaumacher.app import main as app_main
 from genaumacher.launch_choice import ClipWholeVideo, LoadSession, NewSession
-from genaumacher.paths import PROJECT_DIR
+from genaumacher.paths import PROJECT_DIR, homes_of_a_cut
 from genaumacher.session_launch import build_clip_whole_state, build_state, launch_state
 from genaumacher.window_icons import genaumacher_icon_path
 
@@ -170,13 +170,18 @@ class TestCreatingANewSession:
         assert json.loads(existing.read_text(encoding="utf-8"))["active_start"] == 7
 
 
+def _clip_whole(video_file: str):
+    with patch("genaumacher.session_launch.ffprobe_video_metadata", return_value=(30.0, 300)), \
+         patch("genaumacher.session_launch.cv2") as mock_cv2:
+        mock_cv2.VideoCapture.return_value = MagicMock()
+        return build_clip_whole_state(video_file)
+
+
+@pytest.mark.usefixtures("reorganized_library")
 class TestBuildClipWholeState:
     @pytest.fixture
     def whole(self):
-        with patch("genaumacher.session_launch.ffprobe_video_metadata", return_value=(30.0, 300)), \
-             patch("genaumacher.session_launch.cv2") as mock_cv2:
-            mock_cv2.VideoCapture.return_value = MagicMock()
-            yield build_clip_whole_state("/library/seaside walk.mp4")
+        return _clip_whole("/library/seaside walk.mp4")
 
     def test_the_range_covers_the_video_bar_its_duplicate_last_frame(self, whole):
         assert (whole.in_point, whole.out_point) == (0, 298)
@@ -192,12 +197,23 @@ class TestBuildClipWholeState:
         assert whole.session_name == "seaside walk"
 
     def test_a_video_whose_name_cannot_be_a_filename_is_sanitized(self):
-        with patch("genaumacher.session_launch.ffprobe_video_metadata", return_value=(30.0, 300)), \
-             patch("genaumacher.session_launch.cv2") as mock_cv2:
-            mock_cv2.VideoCapture.return_value = MagicMock()
-            state = build_clip_whole_state("/library/take 1: second pass.mp4")
+        assert _clip_whole("/library/take 1: second pass.mp4").session_name == "take 1_ second pass"
 
-        assert state.session_name == "take 1_ second pass"
+    @pytest.mark.parametrize("home", [0, 1], ids=["cut", "sound"])
+    def test_an_enhanced_copy_whose_original_was_already_cut_takes_the_next_free_name_so_neither_cut_is_overwritten(
+            self, home):
+        made_from_the_original = homes_of_a_cut("seaside walk", "/library/seaside walk.mp4", vr=False)[home]
+        made_from_the_original.parent.mkdir(parents=True)
+        made_from_the_original.write_bytes(b"")
+
+        assert _clip_whole("/library/seaside walk_topaz.mp4").session_name == "seaside walk 2"
+
+    def test_a_session_of_that_name_not_yet_cut_keeps_its_name_so_its_cut_never_overwrites_this_one(
+            self, tmp_path, monkeypatch):
+        monkeypatch.setattr(session_launch, "SESSIONS_DIR", tmp_path)
+        (tmp_path / "seaside walk.json").write_text("{}", encoding="utf-8")
+
+        assert _clip_whole("/library/seaside walk_topaz.mp4").session_name == "seaside walk 2"
 
 
 def test_a_canceled_launcher_gives_no_state_to_open():
