@@ -276,6 +276,10 @@ class TestSessionNameForVideo:
     def test_the_name_is_made_safe_to_be_a_file_name(self):
         assert session_name_for_video("C:/x/take one..mp4") == "take one"
 
+    def test_a_processed_copy_names_its_session_after_the_original_so_its_cut_is_no_enhanced_copy(self):
+        assert session_name_for_video("C:/x/Sample take_apo8_iris2.mp4") == "Sample take"
+        assert session_name_for_video("C:/x/Sample take_topaz.mp4") == "Sample take"
+
 
 def _modules_importing_from_paths(name: str) -> set[str]:
     package = Path(__file__).resolve().parents[1] / "genaumacher"
