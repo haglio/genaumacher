@@ -120,7 +120,7 @@ def create_session(ask: SessionAsk, *, sessions_dir: Path | None = None) -> Path
 
     fps, total_frames = ffprobe_video_metadata(ask.video_path)
 
-    session_path = first_free_path(sessions_dir / f"{ask.sanitized_name}.json", numbered=ANOTHER_SESSION_OF_ONE_VIDEO)
+    session_path = sessions_dir / f"{free_session_name(ask.sanitized_name, ask.video_path, vr=ask.vr, sessions_dir=sessions_dir)}.json"
     ask = replace(ask, session_name=session_path.stem)
     ok, detail = safe_atomic_write_json(session_path, build_session_payload(ask, fps, total_frames))
     if not ok:
