@@ -4,6 +4,7 @@ from pathlib import Path, PurePath, PureWindowsPath
 
 from app_support import cut_sessions, haglio_settings, library_layout
 from app_support.flick_folder import flicks_folder_in, non_ai_flicks_in, vr_flicks_in
+from app_support.video_names import strip_processing_suffixes
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = PACKAGE_DIR.parent
@@ -98,4 +99,4 @@ def sanitize_name(name: str) -> str:
 
 
 def session_name_for_video(video: str) -> str:
-    return sanitize_name(PureWindowsPath(video).stem)
+    return sanitize_name(strip_processing_suffixes(PureWindowsPath(video).stem))
