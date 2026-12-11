@@ -7,7 +7,7 @@ import cv2
 from PySide6.QtWidgets import QDialog
 
 from .clip_range import ClipRange
-from .create_session import SessionAsk, create_session, ffprobe_video_metadata
+from .create_session import SessionAsk, create_session, ffprobe_video_metadata, free_session_name
 from .frame_window import FrameWindow
 from .gui.launcher_dialog import LauncherDialog
 from .launch_choice import ClipWholeVideo, LaunchChoice, LoadSession, NewSession
@@ -30,7 +30,7 @@ def _load_state_from_session_file(session_path: Path) -> VideoState:
 
 def build_clip_whole_state(video_file: str) -> VideoState:
     fps, total_frames = ffprobe_video_metadata(video_file)
-    session_name = session_name_for_video(video_file)
+    session_name = free_session_name(session_name_for_video(video_file), video_file, vr=False, sessions_dir=SESSIONS_DIR)
     end_idx = total_frames - 2
     cap = cv2.VideoCapture(video_file)
     return VideoState(
