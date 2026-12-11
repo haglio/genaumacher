@@ -15,8 +15,11 @@ from genaumacher.create_session import (
     create_session,
     main,
 )
+from genaumacher.paths import homes_of_a_cut
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+
+pytestmark = pytest.mark.usefixtures("reorganized_library")
 
 
 def _payload(video_path, start_time_s, fps, total_frames, **ask) -> dict:
@@ -147,6 +150,17 @@ def test_a_save_on_a_video_that_already_has_its_session_makes_a_numbered_one_at_
     payload = json.loads(result.read_text(encoding="utf-8"))
     assert (payload["session_name"], payload["active_start"]) == ("TestVideo 2", 300)
     assert json.loads(existing.read_text(encoding="utf-8")) == {"existing": True}
+
+
+def test_a_video_whose_cut_already_exists_with_no_session_file_takes_the_next_free_name(tmp_path):
+    whole_video_cut, _sound = homes_of_a_cut("TestVideo", r"C:\videos\TestVideo.mp4", vr=False)
+    whole_video_cut.parent.mkdir(parents=True)
+    whole_video_cut.write_bytes(b"")
+
+    with _mock_ffprobe():
+        result = _create(r"C:\videos\TestVideo_topaz.mp4", 10.0, sessions_dir=tmp_path)
+
+    assert result == tmp_path / "TestVideo 2.json"
 
 
 def test_the_number_counts_past_every_session_of_that_name_already_saved(tmp_path):
