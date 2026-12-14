@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path, PurePath, PureWindowsPath
 
-from app_support import cut_sessions, haglio_settings, library_layout
+from app_support import cut_sessions, haglio_settings, library_layout, library_moves
 from app_support.flick_folder import flicks_folder_in, non_ai_flicks_in, vr_flicks_in
 from app_support.video_names import strip_processing_suffixes
 
@@ -63,7 +63,7 @@ def _place_of_a_cut_of(video: PurePath, vr: bool) -> library_layout.Place:
 
 
 _WHERE_A_CUT_IS_KEPT = (
-    (library_layout.ITEMS, (library_layout.INBOX, library_layout.ORIGINALS, library_layout.ENHANCED)),
+    (library_layout.ITEMS, library_moves.STAGES_A_VERSION_IS_KEPT_IN),
     (library_layout.AUDIO, (library_layout.NON_TRASH,)),
 )
 
