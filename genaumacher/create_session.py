@@ -11,7 +11,7 @@ from app_support.free_names import first_free_path
 from app_support.subprocess_utils import hidden_subprocess_kwargs
 
 from .loop_modes import LoopMode
-from .paths import SESSIONS_DIR, homes_of_a_cut, sanitize_name, session_name_for_video
+from .paths import SESSIONS_DIR, a_cut_is_named, sanitize_name, session_name_for_video
 from .session_persistence import SessionRecord, remember_last_session, safe_atomic_write_json
 from .wrap_modes import WrapMode
 
@@ -24,7 +24,7 @@ ANOTHER_SESSION_OF_ONE_VIDEO = "{stem} {n}"
 
 def free_session_name(name: str, video: str, *, vr: bool, sessions_dir: Path) -> str:
     def taken(session_file: Path) -> bool:
-        return session_file.exists() or any(home.exists() for home in homes_of_a_cut(session_file.stem, video, vr=vr))
+        return session_file.exists() or a_cut_is_named(session_file.stem, video, vr=vr)
 
     return first_free_path(sessions_dir / f"{name}.json", numbered=ANOTHER_SESSION_OF_ONE_VIDEO, taken=taken).stem
 

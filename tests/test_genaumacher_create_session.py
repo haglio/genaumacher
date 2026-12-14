@@ -163,6 +163,34 @@ def test_a_video_whose_cut_already_exists_with_no_session_file_takes_the_next_fr
     assert result == tmp_path / "TestVideo 2.json"
 
 
+@pytest.mark.parametrize("filed_since", [
+    "items/originals/flicks/2D/landscape/non_AI/genaumacher/other/TestVideo.mp4",
+    "items/enhanced/flicks/2D/portrait/non_AI/genaumacher/other/TestVideo_apo8.mp4",
+    "audio/non_trash/flicks/2D/landscape/non_AI/genaumacher/other/TestVideo.mp3",
+], ids=["the cut among the originals", "an enhanced copy of the cut", "the cut's sound"])
+def test_a_video_whose_cut_was_filed_out_of_the_inbox_with_no_session_file_takes_the_next_free_name(
+        tmp_path, reorganized_library, filed_since):
+    earlier_cut = reorganized_library / filed_since
+    earlier_cut.parent.mkdir(parents=True)
+    earlier_cut.write_bytes(b"")
+
+    with _mock_ffprobe():
+        result = _create(r"C:\videos\TestVideo_topaz.mp4", 10.0, sessions_dir=tmp_path)
+
+    assert result == tmp_path / "TestVideo 2.json"
+
+
+def test_a_cut_of_that_name_filed_under_another_studio_leaves_the_name_free(tmp_path, reorganized_library):
+    elsewhere = reorganized_library / "items/originals/flicks/2D/landscape/non_AI/genaumacher/example-studio/TestVideo.mp4"
+    elsewhere.parent.mkdir(parents=True)
+    elsewhere.write_bytes(b"")
+
+    with _mock_ffprobe():
+        result = _create(r"C:\videos\TestVideo_topaz.mp4", 10.0, sessions_dir=tmp_path)
+
+    assert result == tmp_path / "TestVideo.json"
+
+
 def test_the_number_counts_past_every_session_of_that_name_already_saved(tmp_path):
     for taken in ("Short Name", "Short Name 2", "Short Name 3"):
         (tmp_path / f"{taken}.json").write_text("{}", encoding="utf-8")
