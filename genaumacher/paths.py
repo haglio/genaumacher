@@ -54,9 +54,35 @@ def homes_of_a_cut(name: str, video: PurePath | str, *, vr: bool) -> tuple[Path,
 
 
 def _inbox_folder_for_a_cut_of(video: PurePath, vr: bool) -> Path:
+    return _place_of_a_cut_of(video, vr).folder_in(library_root(), library_layout.ITEMS)
+
+
+def _place_of_a_cut_of(video: PurePath, vr: bool) -> library_layout.Place:
     return library_layout.place_of_a_cut(
-        library_layout.place_filed_at(video), vr=vr, kept_among=haglio_settings.value("genau_flick_words", "many"),
-    ).folder_in(library_root(), library_layout.ITEMS)
+        library_layout.place_filed_at(video), vr=vr, kept_among=haglio_settings.value("genau_flick_words", "many"))
+
+
+_WHERE_A_CUT_IS_KEPT = (
+    (library_layout.ITEMS, (library_layout.INBOX, library_layout.ORIGINALS, library_layout.ENHANCED)),
+    (library_layout.AUDIO, (library_layout.NON_TRASH,)),
+)
+
+
+def a_cut_is_named(name: str, video: PurePath | str, *, vr: bool) -> bool:
+    if not haglio_settings.library_is_reorganized():
+        return any(home.exists() for home in homes_of_a_cut(name, video, vr=vr))
+    cut = _place_of_a_cut_of(PurePath(video), vr)
+    return any(strip_processing_suffixes(kept.stem) == name
+               for tree, stages in _WHERE_A_CUT_IS_KEPT for stage in stages
+               for kept in _filed_beside_a_cut_in_any_geometry(cut, tree, stage))
+
+
+def _filed_beside_a_cut_in_any_geometry(cut: library_layout.Place, tree: str, stage: str) -> list[Path]:
+    presentation = library_root().joinpath(tree, stage, cut.item_type, cut.presentation)
+    if not presentation.is_dir():
+        return []
+    folders = (geometry / cut.intelligence / cut.category / cut.subcategory for geometry in presentation.iterdir())
+    return [kept for folder in folders if folder.is_dir() for kept in folder.iterdir()]
 
 
 def _filing() -> library_layout.Filing:
