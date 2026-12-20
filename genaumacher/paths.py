@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path, PurePath, PureWindowsPath
 
-from app_support import cut_sessions, haglio_settings, library_layout, library_moves
+from app_support import cut_sessions, haglio_settings, library_layout, library_moves, library_plays
 from app_support.video_names import strip_processing_suffixes
 
 PACKAGE_DIR = Path(__file__).resolve().parent
@@ -61,8 +61,7 @@ def metadata_dir() -> Path:
 
 
 def vr_video_dir() -> PureWindowsPath:
-    return PureWindowsPath(library_root()).joinpath(
-        library_layout.ITEMS, library_layout.ORIGINALS, library_layout.VIDEOS, library_layout.VR)
+    return PureWindowsPath(library_plays.vr_as_it_was_made(Path(library_root()), library_layout.VIDEOS))
 
 
 def ensure_runtime_dirs() -> None:
