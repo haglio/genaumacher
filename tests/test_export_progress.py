@@ -12,7 +12,7 @@ class TestTheLineTheSubprocessPrints:
 
     @pytest.mark.parametrize("line", [
         "Input FPS: 24.000000",
-        "Wrote: D:/example-suite/videos/videos/genau/clips/seaside walk.mp4",
+        "Wrote: D:/example-suite/items/inbox/flicks/2D/unspecified_geometry/non_AI/genaumacher/other/seaside walk.mp4",
         "Traceback (most recent call last):",
         "",
         "progress",

@@ -19,7 +19,7 @@ from genaumacher.paths import homes_of_a_cut
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
-pytestmark = pytest.mark.usefixtures("reorganized_library")
+pytestmark = pytest.mark.usefixtures("library")
 
 
 def _payload(video_path, start_time_s, fps, total_frames, **ask) -> dict:
@@ -169,8 +169,8 @@ def test_a_video_whose_cut_already_exists_with_no_session_file_takes_the_next_fr
     "audio/non_trash/flicks/2D/landscape/non_AI/genaumacher/other/TestVideo.mp3",
 ], ids=["the cut among the originals", "an enhanced copy of the cut", "the cut's sound"])
 def test_a_video_whose_cut_was_filed_out_of_the_inbox_with_no_session_file_takes_the_next_free_name(
-        tmp_path, reorganized_library, filed_since):
-    earlier_cut = reorganized_library / filed_since
+        tmp_path, library, filed_since):
+    earlier_cut = library / filed_since
     earlier_cut.parent.mkdir(parents=True)
     earlier_cut.write_bytes(b"")
 
@@ -180,8 +180,8 @@ def test_a_video_whose_cut_was_filed_out_of_the_inbox_with_no_session_file_takes
     assert result == tmp_path / "TestVideo 2.json"
 
 
-def test_a_cut_of_that_name_filed_under_another_studio_leaves_the_name_free(tmp_path, reorganized_library):
-    elsewhere = reorganized_library / "items/originals/flicks/2D/landscape/non_AI/genaumacher/example-studio/TestVideo.mp4"
+def test_a_cut_of_that_name_filed_under_another_studio_leaves_the_name_free(tmp_path, library):
+    elsewhere = library / "items/originals/flicks/2D/landscape/non_AI/genaumacher/example-studio/TestVideo.mp4"
     elsewhere.parent.mkdir(parents=True)
     elsewhere.write_bytes(b"")
 

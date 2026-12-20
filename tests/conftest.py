@@ -12,7 +12,6 @@ import cv2
 import numpy as np
 import pytest
 from app_support import haglio_settings
-from app_support.flick_folder import flat_flicks_in
 from PySide6.QtCore import QEventLoop, QTimer
 
 from genaumacher.clip_range import ClipRange
@@ -120,20 +119,24 @@ def shared_settings(tmp_path, monkeypatch):
 @pytest.fixture
 def library(tmp_path, shared_settings) -> Path:
     root = tmp_path / "library"
-    genau = root / "videos" / "videos" / "genau"
-    flat_flicks_in(genau / "flicks").mkdir(parents=True)
     shared_settings({
         "library_root": str(root),
-        "genau_dir": str(genau),
-        "genau_audio_dir": str(root / "videos" / "audio" / "genau"),
+        "genau_flick_words": {"one": "flick", "many": "flicks"},
     })
     return root
 
 
+CUTS_OF_AN_UNFILED_VIDEO = ("inbox", "flicks", "2D", "unspecified_geometry", "non_AI", "genaumacher", "other")
+
+
+@pytest.fixture
+def cuts_folder(library) -> Path:
+    return library.joinpath("items", *CUTS_OF_AN_UNFILED_VIDEO)
+
+
 @pytest.fixture
 def genau_sidecar(library):
-    return lambda clip_name: (library / "videos" / "metadata" / "genau" / "flicks" / "2D" / "non_AI"
-                              / f"{clip_name}.json")
+    return lambda clip_name: library.joinpath("metadata", *CUTS_OF_AN_UNFILED_VIDEO, f"{clip_name}.json")
 
 
 @pytest.fixture
@@ -257,14 +260,3 @@ def make_state():
         )
 
     return factory
-
-
-@pytest.fixture
-def reorganized_library(tmp_path, shared_settings) -> Path:
-    root = tmp_path / "library"
-    shared_settings({
-        "library_root": str(root),
-        "library_reorganized": True,
-        "genau_flick_words": {"one": "flick", "many": "flicks"},
-    })
-    return root

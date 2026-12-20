@@ -140,13 +140,13 @@ class TestVrAutoDetect:
         shared_settings({"library_root": "D:/example-suite"})
 
     @pytest.mark.parametrize(("typed", "is_vr"), [
-        (r"D:\example-suite\videos\videos\VR\seaside walk.mp4", True),
-        ("D:/example-suite/videos/videos/VR/seaside walk.mp4", True),
-        (r"D:\example-suite\videos\videos\VR\second pass\seaside walk.mp4", True),
-        (r"D:\example-suite\videos\videos\flat\seaside walk.mp4", False),
-        (r"D:\example-suite\videos\videos\VR-favorites\seaside walk.mp4", False),
-        (r"D:\example-suite\videos\VR\seaside walk.mp4", False),
-        (r"E:\example-suite\videos\videos\VR\seaside walk.mp4", False),
+        (r"D:\example-suite\items\originals\videos\VR\seaside walk.mp4", True),
+        ("D:/example-suite/items/originals/videos/VR/seaside walk.mp4", True),
+        (r"D:\example-suite\items\originals\videos\VR\second pass\seaside walk.mp4", True),
+        (r"D:\example-suite\items\originals\videos\2D\seaside walk.mp4", False),
+        (r"D:\example-suite\items\originals\videos\VR-favorites\seaside walk.mp4", False),
+        (r"D:\example-suite\items\videos\VR\seaside walk.mp4", False),
+        (r"E:\example-suite\items\originals\videos\VR\seaside walk.mp4", False),
         ("", False),
     ])
     def test_the_vr_box_follows_the_folder_the_file_sits_in_given_as_literals_in_both_slash_spellings_the_dialog_returns_a_path_built_from_the_constant_would_pass_whatever_it_said(self, dialog, typed, is_vr):
@@ -155,8 +155,8 @@ class TestVrAutoDetect:
         assert dialog.vr_checkbox.isChecked() is is_vr
 
     def test_choosing_a_non_vr_file_after_a_vr_one_clears_the_box(self, dialog):
-        dialog.video_file_edit.setText(r"D:\example-suite\videos\videos\VR\seaside walk.mp4")
+        dialog.video_file_edit.setText(r"D:\example-suite\items\originals\videos\VR\seaside walk.mp4")
 
-        dialog.video_file_edit.setText(r"D:\example-suite\videos\videos\flat\seaside walk.mp4")
+        dialog.video_file_edit.setText(r"D:\example-suite\items\originals\videos\2D\seaside walk.mp4")
 
         assert dialog.vr_checkbox.isChecked() is False
