@@ -17,7 +17,6 @@ from genaumacher.normalize_pipeline import (
     compute_seam_frames,
     normalize_clip,
 )
-from genaumacher.paths import flicks_dir
 from tests.stamps import (
     METHOD,
     METHOD_VERSION,
@@ -324,10 +323,10 @@ def test_normalize_clip_passes_the_encoder_settings_through(tmp_path, run_pipeli
 
 
 def test_a_clip_it_writes_into_the_library_is_recorded_under_the_name_every_clip_it_made_carries_written_as_a_literal_a_later_sweep_filters_on_it(
-    tmp_path, run_pipeline, recorded_cut
+    tmp_path, run_pipeline, recorded_cut, cuts_folder
 ):
-    flicks_dir().mkdir(parents=True)
-    options = replace(_options(tmp_path), output=str(flicks_dir() / "scene one.mp4"))
+    cuts_folder.mkdir(parents=True)
+    options = replace(_options(tmp_path), output=str(cuts_folder / "scene one.mp4"))
 
     run_pipeline(options)
 

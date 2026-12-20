@@ -33,7 +33,7 @@ def library(library_with_only_ffprobe_and_the_decoder_stubbed_a_patched_call_sta
 
 @pytest.fixture
 def library_with_only_ffprobe_and_the_decoder_stubbed_a_patched_call_stays_green_over_a_wrong_session(
-        tmp_path: Path, monkeypatch, reorganized_library):
+        tmp_path: Path, monkeypatch, library):
     sessions = tmp_path / "sessions"
     sessions.mkdir()
     pointer = tmp_path / ".last_session.txt"
@@ -178,7 +178,7 @@ def _clip_whole(video_file: str):
         return build_clip_whole_state(video_file)
 
 
-@pytest.mark.usefixtures("reorganized_library")
+@pytest.mark.usefixtures("library")
 class TestBuildClipWholeState:
     @pytest.fixture
     def whole(self):

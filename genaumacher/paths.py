@@ -3,7 +3,6 @@ from __future__ import annotations
 from pathlib import Path, PurePath, PureWindowsPath
 
 from app_support import cut_sessions, haglio_settings, library_layout, library_moves
-from app_support.flick_folder import flicks_folder_in, non_ai_flicks_in, vr_flicks_in
 from app_support.video_names import strip_processing_suffixes
 
 PACKAGE_DIR = Path(__file__).resolve().parent
@@ -18,39 +17,9 @@ def library_root() -> Path:
     return Path(haglio_settings.value("library_root"))
 
 
-def _placeholder_library_root() -> Path:
-    return Path(haglio_settings.EXAMPLE["library_root"])
-
-
-def _genau_dir() -> Path:
-    return Path(haglio_settings.value("genau_dir"))
-
-
-def _genau_flicks_dir() -> Path:
-    flicks = flicks_folder_in(_genau_dir())
-    if flicks is None:
-        raise FileNotFoundError(f"No folder in {_genau_dir()} is laid out as Genau's "
-                                f"{haglio_settings.value('genau_flick_words', 'many')} are")
-    return flicks
-
-
-def flicks_dir() -> Path:
-    return non_ai_flicks_in(_genau_flicks_dir())
-
-
-def vr_flicks_dir() -> Path:
-    return vr_flicks_in(_genau_flicks_dir())
-
-
-def audio_dir() -> Path:
-    return Path(haglio_settings.value("genau_audio_dir"))
-
-
 def homes_of_a_cut(name: str, video: PurePath | str, *, vr: bool) -> tuple[Path, Path]:
-    if haglio_settings.library_is_reorganized():
-        cut = _inbox_folder_for_a_cut_of(PurePath(video), vr) / f"{name}.mp4"
-        return cut, library_layout.sound_of(cut)
-    return (vr_flicks_dir() if vr else flicks_dir()) / f"{name}.mp4", audio_dir() / f"{name}.mp3"
+    cut = _inbox_folder_for_a_cut_of(PurePath(video), vr) / f"{name}.mp4"
+    return cut, library_layout.sound_of(cut)
 
 
 def _inbox_folder_for_a_cut_of(video: PurePath, vr: bool) -> Path:
@@ -69,8 +38,6 @@ _WHERE_A_CUT_IS_KEPT = (
 
 
 def a_cut_is_named(name: str, video: PurePath | str, *, vr: bool) -> bool:
-    if not haglio_settings.library_is_reorganized():
-        return any(home.exists() for home in homes_of_a_cut(name, video, vr=vr))
     cut = _place_of_a_cut_of(PurePath(video), vr)
     return any(strip_processing_suffixes(kept.stem) == name
                for tree, stages in _WHERE_A_CUT_IS_KEPT for stage in stages
@@ -86,7 +53,7 @@ def _filed_beside_a_cut_in_any_geometry(cut: library_layout.Place, tree: str, st
 
 
 def _filing() -> library_layout.Filing:
-    return library_layout.Filing(library_root(), haglio_settings.library_is_reorganized())
+    return library_layout.Filing(library_root(), reorganized=True)
 
 
 def metadata_dir() -> Path:
@@ -94,23 +61,12 @@ def metadata_dir() -> Path:
 
 
 def vr_video_dir() -> PureWindowsPath:
-    if haglio_settings.library_is_reorganized():
-        return PureWindowsPath(library_root()).joinpath(
-            library_layout.ITEMS, library_layout.ORIGINALS, library_layout.VIDEOS, library_layout.VR)
-    return PureWindowsPath(library_root()) / "videos" / "videos" / "VR"
-
-
-def library_is_configured() -> bool:
-    return library_root() != _placeholder_library_root()
+    return PureWindowsPath(library_root()).joinpath(
+        library_layout.ITEMS, library_layout.ORIGINALS, library_layout.VIDEOS, library_layout.VR)
 
 
 def ensure_runtime_dirs() -> None:
     for directory in (SESSIONS_DIR, RAW_CLIPS_DIR):
-        directory.mkdir(parents=True, exist_ok=True)
-    if (not library_is_configured() or haglio_settings.library_is_reorganized()
-            or flicks_folder_in(_genau_dir()) is None):
-        return
-    for directory in (flicks_dir(), vr_flicks_dir(), audio_dir()):
         directory.mkdir(parents=True, exist_ok=True)
 
 

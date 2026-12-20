@@ -5,7 +5,7 @@ from unittest.mock import patch
 import pytest
 
 from genaumacher.export_pipeline import run_export
-from genaumacher.paths import RAW_CLIPS_DIR, audio_dir, flicks_dir, homes_of_a_cut, vr_flicks_dir
+from genaumacher.paths import RAW_CLIPS_DIR, homes_of_a_cut
 from genaumacher.sidecar import record_provenance
 from tests.stamps import (
     METHOD,
@@ -13,6 +13,14 @@ from tests.stamps import (
 )
 
 pytestmark = pytest.mark.usefixtures("library")
+
+
+def _cut_folder(state, *, vr: bool = False):
+    return homes_of_a_cut("any name", state.path, vr=vr)[0].parent
+
+
+def _sound_folder(state):
+    return homes_of_a_cut("any name", state.path, vr=False)[1].parent
 
 
 class _Watcher:
@@ -101,14 +109,14 @@ class TestWhatEachStepIsGiven:
         normalize_state, raw_in, clip_out, progress = steps["normalize"].calls[0]
         assert normalize_state is state
         assert raw_in == steps["raw"].calls[0][1]
-        assert clip_out.parent == flicks_dir()
+        assert clip_out.parent == _cut_folder(state)
         assert progress is watcher
 
     def test_the_audio_step_writes_beside_the_clip(self, state, steps, watcher):
         run_export(state, watcher)
 
         _audio_state, audio_out, _progress = steps["audio"].calls[0]
-        assert audio_out.parent == audio_dir()
+        assert audio_out.parent == _sound_folder(state)
         assert audio_out.suffix == ".mp3"
 
     def test_all_three_outputs_take_the_session_name(self, state, steps, watcher):
@@ -147,7 +155,7 @@ class TestWhatItReports:
         ok, message = run_export(state, watcher)
 
         assert ok is True
-        assert str(flicks_dir()) in message
+        assert str(_cut_folder(state)) in message
 
 
 class TestFailures:
@@ -186,14 +194,14 @@ class TestVrExportPath:
 
         run_export(state, watcher)
 
-        assert steps["normalize"].calls[0][2].parent == flicks_dir()
+        assert steps["normalize"].calls[0][2].parent == _cut_folder(state)
 
     def test_a_vr_clip_lands_in_the_vr_clips_folder(self, state, steps, watcher):
         state.vr = True
 
         run_export(state, watcher)
 
-        assert steps["normalize"].calls[0][2].parent == vr_flicks_dir()
+        assert steps["normalize"].calls[0][2].parent == _cut_folder(state, vr=True)
 
 
 class TestALoopedClipsRecord:
@@ -226,7 +234,7 @@ class TestSkipNormalize:
     ):
         run_export(state, watcher)
 
-        assert steps["raw"].calls[0][1].parent == flicks_dir()
+        assert steps["raw"].calls[0][1].parent == _cut_folder(state)
 
     def test_the_skipped_stage_still_reports_itself_finished(
         self, state, steps, watcher
@@ -251,9 +259,9 @@ class TestSkipNormalize:
         )
 
 
-class TestAReorganizedLibrary:
+class TestTheFoldersItWritesInto:
     def test_the_cut_and_its_sound_are_written_into_folders_the_export_makes(
-        self, reorganized_library, state, steps, watcher
+        self, library, state, steps, watcher
     ):
         run_export(state, watcher)
 
