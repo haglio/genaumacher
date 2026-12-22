@@ -53,7 +53,7 @@ def _filed_beside_a_cut_in_any_geometry(cut: library_layout.Place, tree: str, st
 
 
 def _filing() -> library_layout.Filing:
-    return library_layout.Filing(library_root(), reorganized=True)
+    return library_layout.Filing(library_root())
 
 
 def metadata_dir() -> Path:
